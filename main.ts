@@ -123,7 +123,11 @@ function onBatch(state: BotState, batch: Batch): OrderInput[] {
   for (const [mint, watch] of watched) {
     if (watch.entered || state.positions.has(mint)) continue;
     const crowd = watch.earlyBuyers.size >= CROWD_NEEDED;
-    const probe = halfway && enteredCount < COIN_TARGET && batch.slot - watch.bornSlot <= 30;
+    const probe =
+      halfway &&
+      enteredCount < COIN_TARGET &&
+      watch.earlyBuyers.size >= 3 &&
+      batch.slot - watch.bornSlot <= 30;
     if (!crowd && !probe) continue;
     if (tryBuy(state, orders, mint, crowd ? MAIN_STAKE : PROBE_STAKE)) {
       watch.entered = true;
